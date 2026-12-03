@@ -18,6 +18,8 @@ namespace BD2VoiceRestore
     /// </summary>
     public sealed class VoiceBundleIndex
     {
+        public delegate string BundleKeyResolverDelegate(string assetPath, out bool isReady);
+
         private static readonly Regex BundleEntryRegex = new Regex(
             "\"readableName\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"size\"\\s*:\\s*(\\d+)",
             RegexOptions.Compiled | RegexOptions.Singleline);
@@ -40,9 +42,48 @@ namespace BD2VoiceRestore
 
         private readonly object _sync = new object();
         private Dictionary<string, long> _sizes = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, string> _resolvedBundleKeyCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private BundleKeyResolverDelegate _bundleKeyResolver;
         private string _loadedPath = string.Empty;
         private DateTime _lastWriteUtc = DateTime.MinValue;
         private long _lastFileLength = -1;
+
+        public void SetBundleKeyResolver(BundleKeyResolverDelegate resolver)
+        {
+            lock (_sync)
+            {
+                _bundleKeyResolver = resolver;
+                _resolvedBundleKeyCache.Clear();
+            }
+        }
+
+        public static string ExtractBundleKey(string readableNameOrInternalId)
+        {
+            if (string.IsNullOrEmpty(readableNameOrInternalId))
+            {
+                return string.Empty;
+            }
+
+            string normalized = readableNameOrInternalId.Trim();
+            if (normalized.EndsWith(".bundle", StringComparison.OrdinalIgnoreCase))
+            {
+                normalized = normalized.Substring(0, normalized.Length - 7);
+            }
+
+            int assetsMarker = normalized.IndexOf("_assets_", StringComparison.OrdinalIgnoreCase);
+            if (assetsMarker >= 0)
+            {
+                return normalized.Substring(assetsMarker + "_assets_".Length).Replace('\\', '/');
+            }
+
+            int lastBackslash = normalized.LastIndexOf('\\');
+            if (lastBackslash >= 0 && lastBackslash < normalized.Length - 1)
+            {
+                normalized = normalized.Substring(lastBackslash + 1);
+            }
+
+            return normalized.Replace('\\', '/');
+        }
 
         public bool IsLoaded
         {
@@ -101,10 +142,7 @@ namespace BD2VoiceRestore
                     continue;
                 }
 
-                int assetsMarker = readableName.IndexOf("_assets_", StringComparison.OrdinalIgnoreCase);
-                string key = assetsMarker >= 0
-                    ? readableName.Substring(assetsMarker + "_assets_".Length)
-                    : readableName;
+                string key = ExtractBundleKey(readableName);
 
                 if (!string.IsNullOrEmpty(key))
                 {
@@ -115,6 +153,7 @@ namespace BD2VoiceRestore
             lock (_sync)
             {
                 _sizes = parsed;
+                _resolvedBundleKeyCache.Clear();
                 _loadedPath = fileJsonPath;
                 _lastWriteUtc = writeUtc;
                 _lastFileLength = fileLen;
@@ -181,8 +220,8 @@ namespace BD2VoiceRestore
                 return basePath;
             }
 
-            TryGetSize(baseKey, out long baseSize);
-            TryGetSize(r18Key, out long r18Size);
+            TryGetSizeForAsset(basePath, baseKey, out long baseSize);
+            TryGetSizeForAsset(r18Path, r18Key, out long r18Size);
 
             string chosen;
             string tag;
@@ -235,6 +274,52 @@ namespace BD2VoiceRestore
             }
 
             return chosen;
+        }
+
+        private bool TryGetSizeForAsset(string assetPath, string defaultKey, out long size)
+        {
+            if (TryGetSize(defaultKey, out size))
+            {
+                return true;
+            }
+
+            BundleKeyResolverDelegate resolver;
+            lock (_sync)
+            {
+                resolver = _bundleKeyResolver;
+                if (resolver == null)
+                {
+                    size = 0;
+                    return false;
+                }
+
+                if (_resolvedBundleKeyCache.TryGetValue(assetPath, out string cachedKey))
+                {
+                    if (string.IsNullOrEmpty(cachedKey))
+                    {
+                        size = 0;
+                        return false;
+                    }
+                    return _sizes.TryGetValue(cachedKey, out size);
+                }
+            }
+
+            string resolvedKey = resolver(assetPath, out bool isReady);
+            if (isReady)
+            {
+                lock (_sync)
+                {
+                    _resolvedBundleKeyCache[assetPath] = resolvedKey ?? string.Empty;
+                }
+            }
+
+            if (!string.IsNullOrEmpty(resolvedKey))
+            {
+                return TryGetSize(resolvedKey, out size);
+            }
+
+            size = 0;
+            return false;
         }
 
         private static string StripTrailingR18(string value)

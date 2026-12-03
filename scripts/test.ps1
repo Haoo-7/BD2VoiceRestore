@@ -1,6 +1,7 @@
 param(
     [string]$FileJsonPath = "$env:USERPROFILE\AppData\LocalLow\Gamfs\BrownDust II\com.unity.addressables\file.json",
-    [string]$AssemblyCSharpPath = ''
+    [string]$AssemblyCSharpPath = '',
+    [string]$CatalogJsonPath = "$env:USERPROFILE\AppData\LocalLow\Gamfs\BrownDust II\com.unity.addressables\catalog_alpha.json"
 )
 
 Set-StrictMode -Version Latest
@@ -46,6 +47,7 @@ foreach ($file in $sourceFiles) {
 }
 
 $refs = [System.Collections.Generic.List[Microsoft.CodeAnalysis.MetadataReference]]::new()
+$null = [System.Text.Json.JsonDocument]
 $runtimeAssemblies = [AppDomain]::CurrentDomain.GetAssemblies() | Where-Object { -not $_.IsDynamic -and $_.Location }
 foreach ($asm in $runtimeAssemblies) {
     $refs.Add([Microsoft.CodeAnalysis.MetadataReference]::CreateFromFile($asm.Location))
@@ -71,8 +73,13 @@ $testAsm = [System.Reflection.Assembly]::Load($ms.ToArray())
 $ms.Dispose()
 
 $testType = $testAsm.GetType('BD2VoiceRestore.Tests.VoiceBundleIndexTests', $true)
-$runMethod = $testType.GetMethod('Run', [System.Reflection.BindingFlags]::Public -bor [System.Reflection.BindingFlags]::Static)
-$exitCode = $runMethod.Invoke($null, @($FileJsonPath, $AssemblyCSharpPath))
+$runMethod = $testType.GetMethod(
+    'Run',
+    [System.Reflection.BindingFlags]::Public -bor [System.Reflection.BindingFlags]::Static,
+    $null,
+    [Type[]]@([string], [string], [string]),
+    $null)
+$exitCode = $runMethod.Invoke($null, @($FileJsonPath, $AssemblyCSharpPath, $CatalogJsonPath))
 if ($exitCode -ne 0) {
     throw "Tests exited with code $exitCode"
 }

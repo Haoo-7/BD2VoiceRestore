@@ -97,7 +97,7 @@ $configPath = Join-Path $configDir 'com.bd2.voicerestore.cfg'
 if (-not (Test-Path $configPath)) {
     New-Item -ItemType Directory -Path $configDir -Force | Out-Null
     $defaultCfg = @'
-## Settings file was created by plugin BD2 Voice Restore v1.2.3
+## Settings file was created by plugin BD2 Voice Restore v1.2.4
 ## Plugin GUID: com.bd2.voicerestore
 
 [General]

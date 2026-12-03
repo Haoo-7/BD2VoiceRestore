@@ -48,6 +48,7 @@ Add-Type -AssemblyName System.Reflection.Metadata
 
 $sourceFiles = @(
     (Join-Path $srcDir 'VoiceBundleIndex.cs'),
+    (Join-Path $srcDir 'AddressablesBundleResolver.cs'),
     (Join-Path $srcDir 'Plugin.cs'),
     (Join-Path $srcDir 'VoiceRestorePatches.cs'),
     (Join-Path $srcDir 'VoiceSwitcherUI.cs'),
@@ -79,6 +80,8 @@ $refPaths = @(
     (Join-Path $managedDir 'UnityEngine.UI.dll'),
     (Join-Path $managedDir 'UnityEngine.UIModule.dll'),
     (Join-Path $managedDir 'Unity.TextMeshPro.dll'),
+    (Join-Path $managedDir 'Unity.Addressables.dll'),
+    (Join-Path $managedDir 'Unity.ResourceManager.dll'),
     (Join-Path $managedDir 'Assembly-CSharp.dll'),
     (Join-Path $bepCoreDir 'BepInEx.dll'),
     (Join-Path $bepCoreDir '0Harmony.dll')

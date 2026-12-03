@@ -60,6 +60,7 @@ namespace BD2VoiceBackup
         public string RelativeFolder;
         public string ExpectedFileName;
         public long ExpectedSize;
+        public bool IsFolderBundle;
     }
 
     public sealed class ExtractedBank
@@ -100,6 +101,7 @@ namespace BD2VoiceBackup
 
                 string relFolder = null;
                 string expectedFile = null;
+                bool isFolderBundle = false;
 
                 if (wantJp)
                 {
@@ -108,6 +110,12 @@ namespace BD2VoiceBackup
                     {
                         relFolder = "LocalVoice_JP";
                         expectedFile = NormalizeFileName(rn.Substring(idx + "_assets_localvoice_jp/".Length));
+                    }
+                    else if (rn.EndsWith("_assets_localvoice_jp", StringComparison.OrdinalIgnoreCase))
+                    {
+                        relFolder = "LocalVoice_JP";
+                        expectedFile = "_folder_localvoice_jp.bytes";
+                        isFolderBundle = true;
                     }
                     else if ((idx = rn.IndexOf("_assets_localvisualnovel_jp/", StringComparison.OrdinalIgnoreCase)) >= 0)
                     {
@@ -138,6 +146,12 @@ namespace BD2VoiceBackup
                         relFolder = "LocalVoice";
                         expectedFile = NormalizeFileName(rn.Substring(idx + "_assets_localvoice/".Length));
                     }
+                    else if (rn.EndsWith("_assets_localvoice", StringComparison.OrdinalIgnoreCase))
+                    {
+                        relFolder = "LocalVoice";
+                        expectedFile = "_folder_localvoice.bytes";
+                        isFolderBundle = true;
+                    }
                     else if ((idx = rn.IndexOf("_assets_localvisualnovel/", StringComparison.OrdinalIgnoreCase)) >= 0)
                     {
                         relFolder = "LocalVisualNovel";
@@ -166,7 +180,8 @@ namespace BD2VoiceBackup
                         ReadableName = rn,
                         RelativeFolder = relFolder,
                         ExpectedFileName = expectedFile,
-                        ExpectedSize = sz
+                        ExpectedSize = sz,
+                        IsFolderBundle = isFolderBundle
                     });
                 }
             }
@@ -232,7 +247,7 @@ namespace BD2VoiceBackup
                         Directory.CreateDirectory(folderPath);
 
                         string expectedTarget = Path.Combine(folderPath, entry.ExpectedFileName);
-                        if (File.Exists(expectedTarget) && IsValidSingleFmodBankFile(expectedTarget))
+                        if (!entry.IsFolderBundle && File.Exists(expectedTarget) && IsValidSingleFmodBankFile(expectedTarget))
                         {
                             long existingLen = new FileInfo(expectedTarget).Length;
                             Interlocked.Increment(ref skipped);
@@ -273,7 +288,8 @@ namespace BD2VoiceBackup
                         {
                             ExtractedBank bank = banks[b];
                             string outFileName;
-                            if (banks.Count == 1 &&
+                            if (!entry.IsFolderBundle &&
+                                banks.Count == 1 &&
                                 (entry.RelativeFolder == "LocalVoice_JP" ||
                                  entry.RelativeFolder == "LocalVoice" ||
                                  entry.RelativeFolder == "LocalVisualNovel_JP" ||
