@@ -70,7 +70,18 @@ pwsh -NoProfile -File .\scripts\install.ps1 -Uninstall
 
 # 彻底卸载插件与 BepInEx：
 pwsh -NoProfile -File .\scripts\install.ps1 -Uninstall -RemoveBepInEx
+
+# （可选）从官方 CDN 离线备份原版语音包（完整下载并解包为 FMOD .bytes + 元数据快照）：
+pwsh -NoProfile -File .\scripts\backup-voices.ps1 -OutDir .\BD2_VoiceBackup -Language JP
 ```
+
+## Roadmap（后续规划）
+
+- [x] 原版 / 混搭 / 官方三档语音包切换与即时热重载
+- [x] 解除独立 PC 端游戏卡剧情静音拦截，保留心契之约日语配音与 R18 画面
+- [x] 无缝嵌入游戏原生设置页（`设置 → 语言 → 语音包 [?]`）与官方说明气泡
+- [x] 官方 CDN 离线语音包无损提取备份脚本（`scripts/backup-voices.ps1`）
+- [ ] **`LocalVoiceBackupDir` 本地离线直读支持**：若未来官方彻底拆服或从 CDN 下架原版语音包，将在插件中增加本地备份目录优先加载逻辑（通过 `FMODUnity.RuntimeManager.LoadBankFile` 直接加载本地 `.bytes` 语音包并跳过 CDN 下载，确保离线备份永久可用）
 
 ## 注意事项与免责声明
 
