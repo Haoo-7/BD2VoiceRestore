@@ -5,6 +5,13 @@
   </picture>
 </p>
 
+<p align="center">
+  <b>中文</b> ·
+  <a href="./README.en.md">English</a> ·
+  <a href="./README.ja.md">日本語</a> ·
+  <a href="./README.ko.md">한국어</a>
+</p>
+
 **《棕色尘埃2》3.5 周年独立 PC 端**把 88 个日语角色包里的 80 个换成了 `1.4 KB` 空壳。装上它，旧声优全回来。
 <sub>适配游戏 v2.40.15 · Mod v1.2.3</sub>
 

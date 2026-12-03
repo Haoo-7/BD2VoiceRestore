@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="384" viewBox="0 0 1200 384" role="img" aria-labelledby="hwT hwD">
+  <title id="hwT">How BD2VoiceRestore Works</title>
+  <desc id="hwD">Three-step pipeline: read Addressables file.json to index bundle names and byte sizes; pick original or R18 bundle based on the selected mode; pass to FMOD for loading and unloading with the exact same mapping.</desc>
+
+  <defs>
+    <radialGradient id="wash" cx="0.94" cy="0" r="0.85">
+      <stop offset="0" stop-color="#2948B4" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#0D1117" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="384" rx="18" fill="#0D1117"/>
+  <rect width="1200" height="384" rx="18" fill="url(#wash)"/>
+
+  <text x="56" y="58" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="25" font-weight="700" fill="#E6EDF3">Route changes only — zero audio files touched</text>
+
+  <line x1="56" y1="84" x2="1144" y2="84" stroke="#30363D"/>
+
+  <!-- Step 1 -->
+  <g id="s1">
+    <rect x="56" y="106" width="310" height="240" rx="12" fill="#161B22" stroke="#30363D"/>
+    <circle cx="86" cy="144" r="14" fill="#3E87BC"/>
+    <text x="86" y="149" text-anchor="middle" font-family="Consolas, ui-monospace, monospace" font-size="14" font-weight="700" fill="#FFFFFF">1</text>
+    <text x="112" y="151" font-family="'Segoe UI', -apple-system, sans-serif" font-size="20" font-weight="700" fill="#E6EDF3">Build Index</text>
+
+    <text x="82" y="206" font-family="Consolas, ui-monospace, monospace" font-size="18" fill="#7CC0F0">file.json</text>
+    <text x="82" y="240" font-family="'Segoe UI', -apple-system, sans-serif" font-size="17" fill="#8B949E">Read-only, mtime-cached</text>
+    <text x="82" y="296" font-family="'Segoe UI', -apple-system, sans-serif" font-size="17" fill="#E6EDF3">Bundle Name <tspan fill="#58A6FF">→</tspan> Byte Size</text>
+  </g>
+
+  <!-- Arrow 1 -->
+  <g stroke="#3D444D" stroke-width="1.6" fill="none">
+    <line x1="372" y1="226" x2="394" y2="226"/>
+    <path d="M388 220 L396 226 L388 232"/>
+  </g>
+
+  <!-- Step 2 -->
+  <g id="s2">
+    <rect x="402" y="106" width="400" height="240" rx="12" fill="#161B22" stroke="#30363D"/>
+    <circle cx="432" cy="144" r="14" fill="#3E87BC"/>
+    <text x="432" y="149" text-anchor="middle" font-family="Consolas, ui-monospace, monospace" font-size="14" font-weight="700" fill="#FFFFFF">2</text>
+    <text x="458" y="151" font-family="'Segoe UI', -apple-system, sans-serif" font-size="20" font-weight="700" fill="#E6EDF3">Select by Mode</text>
+
+    <rect x="428" y="192" width="4" height="18" rx="2" fill="#3E87BC"/>
+    <text x="444" y="207" font-family="'Segoe UI', -apple-system, sans-serif" font-size="17" font-weight="700" fill="#E6EDF3">Original</text>
+    <text x="530" y="207" font-family="'Segoe UI', -apple-system, sans-serif" font-size="16.5" fill="#8B949E">Use original pack if present</text>
+
+    <rect x="428" y="236" width="4" height="18" rx="2" fill="#58A6FF"/>
+    <text x="444" y="251" font-family="'Segoe UI', -apple-system, sans-serif" font-size="17" font-weight="700" fill="#E6EDF3">Hybrid</text>
+    <text x="530" y="251" font-family="'Segoe UI', -apple-system, sans-serif" font-size="16.5" fill="#8B949E">Keep new if &gt; <tspan fill="#3E87BC" font-weight="700">50 KB</tspan></text>
+
+    <rect x="428" y="280" width="4" height="18" rx="2" fill="#4A5361"/>
+    <text x="444" y="295" font-family="'Segoe UI', -apple-system, sans-serif" font-size="17" font-weight="700" fill="#E6EDF3">Official</text>
+    <text x="530" y="295" font-family="'Segoe UI', -apple-system, sans-serif" font-size="16.5" fill="#8B949E">Pass through unchanged</text>
+  </g>
+
+  <!-- Arrow 2 -->
+  <g stroke="#3D444D" stroke-width="1.6" fill="none">
+    <line x1="808" y1="226" x2="830" y2="226"/>
+    <path d="M824 220 L832 226 L824 232"/>
+  </g>
+
+  <!-- Step 3 -->
+  <g id="s3">
+    <rect x="838" y="106" width="306" height="240" rx="12" fill="#161B22" stroke="#30363D"/>
+    <circle cx="868" cy="144" r="14" fill="#3E87BC"/>
+    <text x="868" y="149" text-anchor="middle" font-family="Consolas, ui-monospace, monospace" font-size="14" font-weight="700" fill="#FFFFFF">3</text>
+    <text x="894" y="151" font-family="'Segoe UI', -apple-system, sans-serif" font-size="20" font-weight="700" fill="#E6EDF3">Hand Off to FMOD</text>
+
+    <text x="864" y="206" font-family="Consolas, ui-monospace, monospace" font-size="17" fill="#7CC0F0">AddOrLoadBank</text>
+    <text x="864" y="234" font-family="Consolas, ui-monospace, monospace" font-size="17" fill="#7CC0F0">UnloadBank</text>
+    <text x="864" y="280" font-family="'Segoe UI', -apple-system, sans-serif" font-size="17" fill="#8B949E">Same map for load &amp; unload</text>
+    <text x="864" y="314" font-family="'Segoe UI', -apple-system, sans-serif" font-size="16" fill="#8B949E">Batch reload on hot switch</text>
+  </g>
+</svg>
