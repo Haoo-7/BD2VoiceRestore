@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1280px;height:640px}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",-apple-system,sans-serif;
+       -webkit-font-smoothing:antialiased;background:#FFFFFF}
+  .stage{position:relative;width:1280px;height:640px;overflow:hidden;background:#FFFFFF}
+  .wash{position:absolute;right:-160px;top:-240px;width:860px;height:640px;
+        background:radial-gradient(closest-side,rgba(194,221,239,0.85),rgba(255,255,255,0) 72%)}
+
+  .head{position:absolute;left:64px;top:56px;width:900px}
+  .eyebrow{font-family:Consolas,"Cascadia Mono",ui-monospace,monospace;
+           font-size:17px;letter-spacing:2.8px;color:#3E87BC}
+  h1{margin-top:14px;font-size:76px;line-height:1;font-weight:700;letter-spacing:-1.4px;color:#1A150F}
+  h1 .b{color:#2948B4}
+  .lead{margin-top:20px;font-size:27px;line-height:1.4;color:#5B5751}
+  .lead em{font-style:normal;color:#1A150F;font-weight:700}
+
+  .badge{position:absolute;right:64px;top:70px;text-align:right}
+  .badge .v{font-family:Consolas,ui-monospace,monospace;font-size:15px;letter-spacing:1.6px;color:#8B8781}
+  .badge .n{margin-top:6px;font-size:19px;font-weight:700;color:#2948B4}
+
+  .shot{position:absolute;left:64px;right:64px;bottom:56px;border-radius:14px;overflow:hidden;
+        border:1px solid rgba(41,72,180,0.22);box-shadow:0 12px 34px rgba(26,21,15,0.13)}
+  .shot img{display:block;width:100%}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="wash"></div>
+
+  <div class="head">
+    <div class="eyebrow">BEPINEX 5 · MONO x64 · UNITY 2022</div>
+    <h1><span class="b">BD2</span> VoiceRestore</h1>
+    <div class="lead">3.5 周年独立 PC 端的旧配音，<em>在原生设置页里切回来</em>。</div>
+  </div>
+
+  <div class="badge">
+    <div class="v">MOD</div>
+    <div class="n">v1.2.3</div>
+  </div>
+
+  <div class="shot">
+    <img src="../settings.webp" alt="">
+  </div>
+</div>
+</body>
+</html>
