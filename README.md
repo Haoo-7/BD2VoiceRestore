@@ -50,6 +50,22 @@ HideManagerGameObject = true
 
 **卸载**：删掉 `BepInEx\plugins\BD2VoiceRestore` 整个文件夹即可，游戏立刻回到原始状态（插件不写入、不替换任何游戏文件）。
 
+### 懒人安装：直接交给 AI Agent
+
+如果你电脑上装了支持本地命令的 AI Agent（如 Antigravity、Claude Code、Codex、Cursor 等），可以把仓库链接和下面这段话直接发给它，让它自动定位游戏目录、下载并完成配置：
+
+```text
+请帮我按这个仓库的说明安装《棕色尘埃2》独立 PC 端的旧配音恢复插件 BD2VoiceRestore：
+https://github.com/Haoo-7/BD2VoiceRestore
+
+要求：
+1. 先在本机找到游戏安装目录（BrownDust II.exe 所在目录），确认游戏当前未在运行。
+2. 如游戏目录尚未安装 BepInEx 5 (win_x64)，从 BepInEx Releases 下载并解压到游戏根目录。
+3. 从该仓库的 Releases 下载最新的 BD2VoiceRestore.dll（或拉取源码运行 scripts/build.ps1 编译），放到 <游戏根目录>\BepInEx\plugins\BD2VoiceRestore\BD2VoiceRestore.dll。
+4. 确保 <游戏根目录>\BepInEx\config\BepInEx.cfg 中 [Chainloader] 下的 HideManagerGameObject = true（若尚未生成该文件，先引导我启动一次游戏或预设配置）。
+5. 安装完成后告诉我确认结果与操作步骤。
+```
+
 ## 游戏内切换（三档模式）
 
 选项直接长在游戏原生设置页里，跟官方 UI 同风格，不用记快捷键、也不开外部窗口。
