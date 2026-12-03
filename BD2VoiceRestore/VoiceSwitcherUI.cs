@@ -160,14 +160,14 @@ namespace BD2VoiceRestore
             {
                 bool nextActorNames = GUILayout.Toggle(
                     Plugin.RestoreVoiceActorNames.Value,
-                    " 恢复界面声优姓名显示",
+                    " 显示声优姓名（仅原版模式生效）",
                     _toggleStyle);
 
                 if (nextActorNames != Plugin.RestoreVoiceActorNames.Value)
                 {
                     Plugin.RestoreVoiceActorNames.Value = nextActorNames;
                     Plugin.Instance?.Config.Save();
-                    _statusMessage = nextActorNames ? "已开启声优姓名显示" : "已按官方默认隐藏声优姓名";
+                    _statusMessage = nextActorNames ? "已开启声优姓名显示（仅原版模式生效）" : "已按官方默认隐藏声优姓名";
                 }
             }
 

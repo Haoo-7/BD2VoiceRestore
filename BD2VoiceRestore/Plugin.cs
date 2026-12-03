@@ -13,7 +13,7 @@ namespace BD2VoiceRestore
     {
         public const string PluginGuid = "com.bd2.voicerestore";
         public const string PluginName = "BD2 Voice Restore";
-        public const string PluginVersion = "1.2.2";
+        public const string PluginVersion = "1.2.3";
 
         internal static Plugin Instance;
         internal static ManualLogSource Log;
@@ -47,8 +47,8 @@ namespace BD2VoiceRestore
             RestoreVoiceActorNames = Config.Bind(
                 "General",
                 "RestoreVoiceActorNames",
-                true,
-                "If true, restore voice actor names in character/costume UI instead of hiding them.");
+                false,
+                "If true, restore voice actor names in character/costume UI (off by default to respect official R18 client policy; only applies in FullOriginal mode to avoid misattribution).");
 
             EnableDebugLogs = Config.Bind(
                 "Logging",

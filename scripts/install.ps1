@@ -97,7 +97,7 @@ $configPath = Join-Path $configDir 'com.bd2.voicerestore.cfg'
 if (-not (Test-Path $configPath)) {
     New-Item -ItemType Directory -Path $configDir -Force | Out-Null
     $defaultCfg = @'
-## Settings file was created by plugin BD2 Voice Restore v1.2.0
+## Settings file was created by plugin BD2 Voice Restore v1.2.3
 ## Plugin GUID: com.bd2.voicerestore
 
 [General]
@@ -113,10 +113,10 @@ Mode = FullOriginal
 # Default value: 51200
 StubThresholdBytes = 51200
 
-## If true, restore voice actor names in character/costume UI instead of hiding them.
+## If true, restore voice actor names in character/costume UI (off by default to respect official R18 client policy; only applies in FullOriginal mode to avoid misattribution).
 # Setting type: Boolean
-# Default value: true
-RestoreVoiceActorNames = true
+# Default value: false
+RestoreVoiceActorNames = false
 
 [Logging]
 
@@ -141,10 +141,18 @@ ToggleHotkey = F8
     Write-Host "Created default config: $configPath"
 } else {
     $existingCfg = [System.IO.File]::ReadAllText($configPath, [System.Text.Encoding]::UTF8)
+    $updated = $false
     if ($existingCfg -match '(?m)^ShowFloatingButton\s*=\s*true\s*$') {
         $existingCfg = [regex]::Replace($existingCfg, '(?m)^ShowFloatingButton\s*=\s*true\s*$', 'ShowFloatingButton = false')
+        $updated = $true
+    }
+    if ($existingCfg -match '(?m)^RestoreVoiceActorNames\s*=\s*true\s*$') {
+        $existingCfg = [regex]::Replace($existingCfg, '(?m)^RestoreVoiceActorNames\s*=\s*true\s*$', 'RestoreVoiceActorNames = false')
+        $updated = $true
+    }
+    if ($updated) {
         [System.IO.File]::WriteAllText($configPath, $existingCfg, [System.Text.Encoding]::UTF8)
-        Write-Host "Updated ShowFloatingButton = false in: $configPath"
+        Write-Host "Updated defaults (ShowFloatingButton=false, RestoreVoiceActorNames=false) in: $configPath"
     } else {
         Write-Host "Existing config preserved: $configPath"
     }

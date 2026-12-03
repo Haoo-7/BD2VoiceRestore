@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1200px;height:228px}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",-apple-system,sans-serif;
+       -webkit-font-smoothing:antialiased}
+
+  :root{
+    --bg:#FFFFFF;
+    --wash1:rgba(194,221,239,0.9);
+    --wash2:rgba(255,255,255,0);
+    --ink:#1A150F;
+    --body:#5B5751;
+    --brand:#2948B4;
+    --eyebrow:#3E87BC;
+    --rule:#C2DDEF;
+  }
+  body.dark{
+    --bg:#0D1117;
+    --wash1:rgba(41,72,180,0.30);
+    --wash2:rgba(13,17,23,0);
+    --ink:#E6EDF3;
+    --body:#9BA6B4;
+    --brand:#6EA8FF;
+    --eyebrow:#7BB4DC;
+    --rule:#21324A;
+  }
+
+  .stage{position:relative;width:1200px;height:228px;overflow:hidden;background:var(--bg)}
+  .wash{position:absolute;right:-140px;top:-200px;width:760px;height:560px;
+        background:radial-gradient(closest-side,var(--wash1),var(--wash2) 72%)}
+
+  .left{position:absolute;left:56px;top:50px;width:760px}
+  .eyebrow{font-family:Consolas,"Cascadia Mono",ui-monospace,monospace;
+           font-size:16px;letter-spacing:2.8px;color:var(--eyebrow)}
+  h1{margin-top:15px;font-size:58px;line-height:1;font-weight:700;letter-spacing:-0.8px;color:var(--ink)}
+  h1 .b{color:var(--brand)}
+  .lead{margin-top:19px;font-size:24px;line-height:1.4;color:var(--body)}
+  .lead em{font-style:normal;color:var(--ink);font-weight:700}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="wash"></div>
+
+  <div class="left">
+    <div class="eyebrow">BEPINEX 5 · MONO x64 · UNITY 2022</div>
+    <h1><span class="b">BD2</span> VoiceRestore</h1>
+    <div class="lead">3.5 周年独立 PC 端的旧配音，<em>在原生设置页里切回来</em>。</div>
+  </div>
+
+</div>
+<script>
+  if (location.hash === '#dark') document.body.classList.add('dark');
+</script>
+</body>
+</html>

@@ -236,7 +236,10 @@ namespace BD2VoiceRestore
 
         private static void GetIsVoiceActorNameTextDisablePostfix(ref bool __result)
         {
-            if (Plugin.RestoreVoiceActorNames != null && Plugin.RestoreVoiceActorNames.Value)
+            if (Plugin.RestoreVoiceActorNames != null &&
+                Plugin.RestoreVoiceActorNames.Value &&
+                Plugin.Mode != null &&
+                Plugin.Mode.Value == VoiceRestoreMode.FullOriginal)
             {
                 __result = false;
             }

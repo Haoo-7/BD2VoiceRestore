@@ -6,3 +6,4 @@ dist/
 *.suo
 .DS_Store
 Thumbs.db
+.workbuddy/

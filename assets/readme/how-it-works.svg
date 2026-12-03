@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="384" viewBox="0 0 1200 384" role="img" aria-labelledby="hwT hwD">
+  <title id="hwT">BD2VoiceRestore 工作原理</title>
+  <desc id="hwD">三步流程：读取 Addressables 的 file.json 建立包名与字节数索引；按所选模式在原版包与 R18 包之间挑一条；交给 FMOD 加载，卸载走同一套映射。</desc>
+
+  <defs>
+    <radialGradient id="wash" cx="0.94" cy="0" r="0.85">
+      <stop offset="0" stop-color="#C2DDEF" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="384" rx="18" fill="#FFFFFF"/>
+  <rect width="1200" height="384" rx="18" fill="url(#wash)"/>
+
+  <text x="56" y="58" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="26" font-weight="700" fill="#1A150F">只改路由，不碰音频</text>
+
+  <line x1="56" y1="84" x2="1144" y2="84" stroke="#C2DDEF"/>
+
+  <!-- 步骤 1 -->
+  <g id="s1">
+    <rect x="56" y="106" width="320" height="240" rx="12" fill="#F7F8FB" stroke="#C2DDEF"/>
+    <circle cx="86" cy="144" r="14" fill="#2948B4"/>
+    <text x="86" y="149" text-anchor="middle" font-family="Consolas, ui-monospace, monospace" font-size="14" font-weight="700" fill="#FFFFFF">1</text>
+    <text x="112" y="151" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="20" font-weight="700" fill="#1A150F">建索引</text>
+
+    <text x="82" y="206" font-family="Consolas, ui-monospace, monospace" font-size="18" fill="#2948B4">file.json</text>
+    <text x="82" y="240" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19" fill="#5B5751">只读，带修改时间缓存</text>
+    <text x="82" y="296" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19" fill="#1A150F">包名 <tspan fill="#3E87BC">→</tspan> 字节数</text>
+  </g>
+
+  <!-- 箭头 1 -->
+  <g stroke="#B6D2E5" stroke-width="1.6" fill="none">
+    <line x1="382" y1="226" x2="404" y2="226"/>
+    <path d="M398 220 L406 226 L398 232"/>
+  </g>
+
+  <!-- 步骤 2 -->
+  <g id="s2">
+    <rect x="412" y="106" width="380" height="240" rx="12" fill="#F7F8FB" stroke="#C2DDEF"/>
+    <circle cx="442" cy="144" r="14" fill="#2948B4"/>
+    <text x="442" y="149" text-anchor="middle" font-family="Consolas, ui-monospace, monospace" font-size="14" font-weight="700" fill="#FFFFFF">2</text>
+    <text x="468" y="151" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="20" font-weight="700" fill="#1A150F">按模式挑包</text>
+
+    <rect x="438" y="192" width="4" height="18" rx="2" fill="#2948B4"/>
+    <text x="456" y="207" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="700" fill="#1A150F">原版</text>
+    <text x="518" y="207" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="18" fill="#5B5751">有旧包就用旧包</text>
+
+    <rect x="438" y="236" width="4" height="18" rx="2" fill="#3E87BC"/>
+    <text x="456" y="251" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="700" fill="#1A150F">混搭</text>
+    <text x="518" y="251" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="18" fill="#5B5751">新版 &gt; <tspan fill="#2948B4" font-weight="700">50 KB</tspan> 就留新版</text>
+
+    <rect x="438" y="280" width="4" height="18" rx="2" fill="#C2DDEF"/>
+    <text x="456" y="295" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="700" fill="#1A150F">官方</text>
+    <text x="518" y="295" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="18" fill="#5B5751">不改路径，直通</text>
+  </g>
+
+  <!-- 箭头 2 -->
+  <g stroke="#B6D2E5" stroke-width="1.6" fill="none">
+    <line x1="798" y1="226" x2="820" y2="226"/>
+    <path d="M814 220 L822 226 L814 232"/>
+  </g>
+
+  <!-- 步骤 3 -->
+  <g id="s3">
+    <rect x="828" y="106" width="316" height="240" rx="12" fill="#F7F8FB" stroke="#C2DDEF"/>
+    <circle cx="858" cy="144" r="14" fill="#2948B4"/>
+    <text x="858" y="149" text-anchor="middle" font-family="Consolas, ui-monospace, monospace" font-size="14" font-weight="700" fill="#FFFFFF">3</text>
+    <text x="884" y="151" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="20" font-weight="700" fill="#1A150F">交给 FMOD</text>
+
+    <text x="854" y="206" font-family="Consolas, ui-monospace, monospace" font-size="17" fill="#2948B4">AddOrLoadBank</text>
+    <text x="854" y="234" font-family="Consolas, ui-monospace, monospace" font-size="17" fill="#2948B4">UnloadBank</text>
+    <text x="854" y="280" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19" fill="#5B5751">加载与卸载同一套映射</text>
+    <text x="854" y="314" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="18" fill="#8B8781">热切换时整批重载</text>
+  </g>
+</svg>
