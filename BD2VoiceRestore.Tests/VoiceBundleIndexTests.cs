@@ -59,7 +59,7 @@ namespace BD2VoiceRestore.Tests
 
             Assert(jpOrigChars.Count == 87, $"Expected 87 original JP character bundles, got {jpOrigChars.Count}");
             Assert(jpR18Chars.Count == 88, $"Expected 88 R18 JP character bundles, got {jpR18Chars.Count}");
-            Assert(vnJpChars.Count == 16, $"Expected 16 original JP VisualNovel bundles, got {vnJpChars.Count}");
+            Assert(vnJpChars.Count == 17, $"Expected 17 original JP VisualNovel bundles, got {vnJpChars.Count}");
 
             // 1. FullOriginal mode: all 87 original JP characters resolve to LocalVoice_JP/...
             foreach (string file in jpOrigChars)
@@ -138,34 +138,75 @@ namespace BD2VoiceRestore.Tests
             }
             Console.WriteLine("[PASS] New-only character fallback and not-ready retry/cache semantics verified");
 
-            // 3. VisualNovel JP (all 16)
+            // 3. VisualNovel JP (all 17): FullOriginal restores all; HybridFallback keeps real R18 (061103) with companionOriginalPath
+            int vnHybridOrig = 0;
+            int vnHybridKeptR18WithCompanion = 0;
             foreach (string file in vnJpChars)
             {
                 string origInput = "LocalVisualNovel_JP/" + file;
                 string r18Input = "LocalVisualNovel_JP_R18/" + file.Replace("_jp.bytes", "_jp_r18.bytes");
-                string resolved = index.ResolveBankPath(r18Input, VoiceRestoreMode.FullOriginal, 51200, out _);
+                string resolved = index.ResolveBankPath(r18Input, VoiceRestoreMode.FullOriginal, 51200, out _, out string fullCompanion);
                 Assert(resolved.Equals(origInput, StringComparison.OrdinalIgnoreCase), $"VN JP mismatch: {r18Input} -> {resolved}");
+                Assert(fullCompanion == null, $"FullOriginal should not attach companionOriginalPath for {r18Input}");
                 AssertSymmetry(index, r18Input, VoiceRestoreMode.FullOriginal);
 
-                string hybridResolved = index.ResolveBankPath(r18Input, VoiceRestoreMode.HybridFallback, 51200, out _);
-                Assert(hybridResolved.Equals(origInput, StringComparison.OrdinalIgnoreCase), $"VN JP Hybrid mismatch: {r18Input} -> {hybridResolved}");
+                string hybridResolved = index.ResolveBankPath(r18Input, VoiceRestoreMode.HybridFallback, 51200, out _, out string hybridCompanion);
+                AssertSymmetry(index, r18Input, VoiceRestoreMode.HybridFallback);
+                if (hybridResolved.Equals(origInput, StringComparison.OrdinalIgnoreCase))
+                {
+                    vnHybridOrig++;
+                    Assert(hybridCompanion == null, $"Unexpected companionOriginalPath when already original: {r18Input}");
+                }
+                else if (hybridResolved.Equals(r18Input, StringComparison.OrdinalIgnoreCase))
+                {
+                    vnHybridKeptR18WithCompanion++;
+                    Assert(hybridCompanion != null && hybridCompanion.Equals(origInput, StringComparison.OrdinalIgnoreCase),
+                        $"Expected companionOriginalPath={origInput} for {r18Input}, got {hybridCompanion}");
+                }
+                else
+                {
+                    Assert(false, $"VN JP Hybrid unexpected result: {r18Input} -> {hybridResolved}");
+                }
             }
-            Console.WriteLine($"[PASS] VisualNovel JP: all {vnJpChars.Count} bundles resolve cleanly in both modes");
+            Assert(vnHybridKeptR18WithCompanion >= 1, "Expected at least 1 real R18 VisualNovel bundle (061103) with companionOriginalPath");
+            Console.WriteLine($"[PASS] VisualNovel JP: all {vnJpChars.Count} bundles verified ({vnHybridOrig} restored, {vnHybridKeptR18WithCompanion} real R18 paired with companion original)");
 
-            // 4. HybridFallback mode: verify exact counts (80 gutted -> orig, 7 real R18 -> R18, 1 new-only -> R18)
+            // 3b. Verify Fsb5BankIndex header-only parser against real local cached 061103 original bank when available
+            string vnOrigDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "..", "LocalLow", "Gamfs", "BrownDust II", "SoundData", "Patched", "LocalVisualNovel_JP");
+            string orig61103File = Path.Combine(Path.GetFullPath(vnOrigDir), "EF2D3920D0D151BBD8655026E60E3D029B4F4747");
+            if (File.Exists(orig61103File))
+            {
+                var fsbIndex = new Fsb5BankIndex();
+                int count = fsbIndex.RegisterBankFile("LocalVisualNovel_JP/Local_Char061103_JP.bytes", orig61103File);
+                Assert(count == 742, $"Expected 742 FSB5 samples in Local_Char061103_JP, got {count}");
+                Assert(fsbIndex.TryResolve("Dialog_611030002", out Fsb5SampleRef s0), "Expected Dialog_611030002 in Fsb5BankIndex");
+                Assert(s0.SubsoundIndex == 0 && s0.FsbOffset == 8704 && s0.FsbLength == 43972224,
+                    $"Unexpected FSB5 metadata for Dialog_611030002: sub={s0.SubsoundIndex}, off={s0.FsbOffset}, len={s0.FsbLength}");
+                Assert(fsbIndex.TryResolve("Dialog_611030002_R18", out Fsb5SampleRef s0Stripped), "Expected _R18 suffix stripping in Fsb5BankIndex");
+                Assert(s0Stripped.SubsoundIndex == 0, "Stripped lookup returned wrong subsound index");
+                fsbIndex.UnregisterBank("LocalVisualNovel_JP/Local_Char061103_JP.bytes");
+                Assert(fsbIndex.SampleCount == 0, $"Expected 0 samples after unregister, got {fsbIndex.SampleCount}");
+                Console.WriteLine("[PASS] Fsb5BankIndex verified against real 061103 bank (742 samples, offset/length/unregister)");
+            }
+
+            // 4. HybridFallback mode: verify exact counts (74 per-file + 021001 folder-bundled gutted -> orig, 13 real R18 -> R18)
             int hybridRestored = 0;
             int hybridKeptR18 = 0;
             foreach (string file in jpR18Chars)
             {
                 string r18Input = "LocalVoice_JP_R18/" + file;
-                string resolved = index.ResolveBankPath(r18Input, VoiceRestoreMode.HybridFallback, 51200, out _);
+                string resolved = index.ResolveBankPath(r18Input, VoiceRestoreMode.HybridFallback, 51200, out _, out string companionOriginal);
                 if (resolved.StartsWith("LocalVoice_JP/", StringComparison.OrdinalIgnoreCase))
                 {
                     hybridRestored++;
+                    Assert(companionOriginal == null, $"Unexpected companionOriginalPath when restored to original: {r18Input}");
                 }
                 else if (resolved.StartsWith("LocalVoice_JP_R18/", StringComparison.OrdinalIgnoreCase))
                 {
                     hybridKeptR18++;
+                    Assert(!string.IsNullOrEmpty(companionOriginal), $"Expected companionOriginalPath for kept R18 bank: {r18Input}");
                 }
                 else
                 {
@@ -173,9 +214,9 @@ namespace BD2VoiceRestore.Tests
                 }
                 AssertSymmetry(index, r18Input, VoiceRestoreMode.HybridFallback);
             }
-            Assert(hybridRestored == 81, $"Expected 81 HybridFallback restored JP char banks (80 per-file + 021001 folder-bundled), got {hybridRestored}");
-            Assert(hybridKeptR18 == 7, $"Expected 7 HybridFallback kept real R18 JP char banks, got {hybridKeptR18}");
-            Console.WriteLine($"[PASS] HybridFallback: {hybridRestored} stubbed JP char banks restored + {hybridKeptR18} real R18 char banks preserved");
+            Assert(hybridRestored == 75, $"Expected 75 HybridFallback restored JP char banks (74 per-file + 021001 folder-bundled), got {hybridRestored}");
+            Assert(hybridKeptR18 == 13, $"Expected 13 HybridFallback kept real R18 JP char banks, got {hybridKeptR18}");
+            Console.WriteLine($"[PASS] HybridFallback: {hybridRestored} stubbed JP char banks restored + {hybridKeptR18} real R18 char banks preserved with companion originals");
 
             // 5. NPC / ETC & TitleVoice checks
             Assert(index.ResolveBankPath("LocalVoice_JP_R18/Local_NPC_JP_R18.bytes", VoiceRestoreMode.FullOriginal, 51200, out _)
@@ -222,10 +263,11 @@ namespace BD2VoiceRestore.Tests
             }
             Console.WriteLine("[PASS] Non-voice and pack voice paths untouched");
 
-            // 8. Verify all Harmony target and hot-reload methods exist in Assembly-CSharp.dll + Addressables APIs
+            // 8. Verify all Harmony target and hot-reload methods exist in Assembly-CSharp.dll + Addressables + FMODUnity APIs
             VerifyTargetMethods(assemblyCSharpPath);
             VerifyAddressablesApis(Path.GetDirectoryName(assemblyCSharpPath));
-            Console.WriteLine("[PASS] All 17 target, hot-reload, SettingUI & TooltipUI methods + fields & Addressables APIs verified");
+            VerifyFmodUnityApis(Path.GetDirectoryName(assemblyCSharpPath));
+            Console.WriteLine("[PASS] All target, hot-reload, SettingUI, TooltipUI, Addressables & FMODUnity APIs verified");
 
             return 0;
         }
@@ -262,6 +304,7 @@ namespace BD2VoiceRestore.Tests
                 { "SoundManager.LoadLocalizeSound", 0 },
                 { "SoundManager.BankSeqBatchStart", 1 },
                 { "SoundManager.get_IsLoadingSounds", 0 },
+                { "SoundManager.VoiceEventCallback", 3 },
                 { "SettingUI.Init", 0 },
                 { "SettingUI.RefreshUI", 0 },
                 { "SettingUI.OnClickUI", 1 },
@@ -460,6 +503,20 @@ namespace BD2VoiceRestore.Tests
                 "IResourceLocation.get_Dependencies",
                 "IResourceLocation.get_HasDependencies",
                 "IResourceLocation.get_InternalId"
+            });
+        }
+
+        private static void VerifyFmodUnityApis(string managedDir)
+        {
+            string fmodDll = Path.Combine(managedDir, "FMODUnity.dll");
+            Assert(File.Exists(fmodDll), $"FMODUnity.dll not found: {fmodDll}");
+
+            AssertMethodsExist(fmodDll, new[]
+            {
+                "RuntimeManager.LoadBankFile",
+                "RuntimeManager.BeginLoadBankFileNonBlocking",
+                "RuntimeManager.get_StudioSystem",
+                "RuntimeManager.get_CoreSystem"
             });
         }
 

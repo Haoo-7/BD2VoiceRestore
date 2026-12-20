@@ -33,6 +33,7 @@ Add-Type -AssemblyName System.Reflection.Metadata
 
 $sourceFiles = @(
     (Join-Path $repoRoot 'BD2VoiceRestore\VoiceBundleIndex.cs'),
+    (Join-Path $repoRoot 'BD2VoiceRestore\Fsb5BankIndex.cs'),
     (Join-Path $repoRoot 'BD2VoiceRestore.Tests\VoiceBundleIndexTests.cs')
 )
 

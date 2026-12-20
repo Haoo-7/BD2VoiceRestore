@@ -13,7 +13,7 @@ namespace BD2VoiceRestore
     {
         public const string PluginGuid = "com.bd2.voicerestore";
         public const string PluginName = "BD2 Voice Restore";
-        public const string PluginVersion = "1.2.4";
+        public const string PluginVersion = "1.2.5";
 
         internal static Plugin Instance;
         internal static ManualLogSource Log;

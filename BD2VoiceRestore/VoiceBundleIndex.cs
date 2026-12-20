@@ -177,7 +177,18 @@ namespace BD2VoiceRestore
 
         public string ResolveBankPath(string bankPath, VoiceRestoreMode mode, long stubThresholdBytes, out string reason)
         {
+            return ResolveBankPath(bankPath, mode, stubThresholdBytes, out reason, out _);
+        }
+
+        public string ResolveBankPath(
+            string bankPath,
+            VoiceRestoreMode mode,
+            long stubThresholdBytes,
+            out string reason,
+            out string companionOriginalPath)
+        {
             reason = null;
+            companionOriginalPath = null;
             if (string.IsNullOrEmpty(bankPath) || mode == VoiceRestoreMode.OfficialR18)
             {
                 return bankPath;
@@ -266,6 +277,14 @@ namespace BD2VoiceRestore
                     chosen = normalized;
                     tag = null;
                 }
+            }
+
+            if (mode == VoiceRestoreMode.HybridFallback &&
+                !isTitleVoice &&
+                baseSize > 0 &&
+                string.Equals(chosen, r18Path, StringComparison.Ordinal))
+            {
+                companionOriginalPath = basePath;
             }
 
             if (tag != null && !string.Equals(chosen, normalized, StringComparison.Ordinal))

@@ -13,6 +13,9 @@ namespace BD2VoiceRestore
         [ThreadStatic]
         private static bool _suppressRewrite;
 
+        [ThreadStatic]
+        private static bool _isEnqueuingCompanion;
+
         private static readonly object BankTrackLock = new object();
         private static readonly Dictionary<string, int> LoadedLocalVoiceBanks =
             new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -97,6 +100,8 @@ namespace BD2VoiceRestore
                 AccessTools.Method(typeof(SoundManager), "UnloadBank"),
                 prefix: nameof(UnloadBankPrefix));
 
+            applied += CompanionFallbackManager.ApplyPatches(harmony);
+
             return applied;
         }
 
@@ -122,6 +127,8 @@ namespace BD2VoiceRestore
                 statusMessage = "语音包正在加载中，请稍候再试";
                 return false;
             }
+
+            CompanionFallbackManager.Clear();
 
             List<KeyValuePair<string, int>> snapshot;
             lock (BankTrackLock)
@@ -252,13 +259,54 @@ namespace BD2VoiceRestore
                 CapturedSoundManager = __instance;
             }
 
+            if (_isEnqueuingCompanion)
+            {
+                return;
+            }
+
+            string companionOriginal = null;
             if (!_suppressRewrite)
             {
                 string source = __originalMethod != null ? __originalMethod.Name : "BankLoad";
-                RewriteBankPath(ref __0, source);
+                RewriteBankPath(ref __0, source, out companionOriginal);
             }
 
             TrackLocalVoiceBank(__0, +1);
+
+            if (!string.IsNullOrEmpty(companionOriginal) && __instance != null && __originalMethod != null)
+            {
+                if (CompanionFallbackManager.RegisterR18Companion(__0, companionOriginal))
+                {
+                    bool prevSuppress = _suppressRewrite;
+                    _suppressRewrite = true;
+                    _isEnqueuingCompanion = true;
+                    try
+                    {
+                        if (string.Equals(__originalMethod.Name, "AddBankSeqBatch", StringComparison.Ordinal))
+                        {
+                            __instance.AddBankSeqBatch(companionOriginal);
+                        }
+                        else if (string.Equals(__originalMethod.Name, "LoadBankSeq", StringComparison.Ordinal))
+                        {
+                            __instance.LoadBankSeq(companionOriginal);
+                        }
+
+                        if (Plugin.EnableDebugLogs != null && Plugin.EnableDebugLogs.Value)
+                        {
+                            Plugin.Log?.LogInfo($"[HybridFallback] Queued companion original for per-line fallback: {companionOriginal} (backing {__0})");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Plugin.Log?.LogWarning($"[HybridFallback] Failed to queue companion original {companionOriginal}: {ex.Message}");
+                    }
+                    finally
+                    {
+                        _isEnqueuingCompanion = false;
+                        _suppressRewrite = prevSuppress;
+                    }
+                }
+            }
         }
 
         private static void UnloadBankPrefix(SoundManager __instance, ref string __0)
@@ -270,9 +318,10 @@ namespace BD2VoiceRestore
 
             if (!_suppressRewrite)
             {
-                RewriteBankPath(ref __0, "UnloadBank");
+                RewriteBankPath(ref __0, "UnloadBank", out _);
             }
 
+            CompanionFallbackManager.UnregisterR18Bank(__0);
             TrackLocalVoiceBank(__0, -1);
         }
 
@@ -280,7 +329,7 @@ namespace BD2VoiceRestore
         {
             if (!_suppressRewrite)
             {
-                RewriteBankPath(ref __result, "GetVisualNovelVoiceBankAddress");
+                RewriteBankPath(ref __result, "GetVisualNovelVoiceBankAddress", out _);
             }
         }
 
@@ -307,8 +356,9 @@ namespace BD2VoiceRestore
             }
         }
 
-        private static void RewriteBankPath(ref string path, string source)
+        private static void RewriteBankPath(ref string path, string source, out string companionOriginalPath)
         {
+            companionOriginalPath = null;
             if (string.IsNullOrEmpty(path))
             {
                 return;
@@ -319,7 +369,12 @@ namespace BD2VoiceRestore
             long threshold = Plugin.StubThresholdBytes != null ? Plugin.StubThresholdBytes.Value : 51200L;
 
             string original = path;
-            string resolved = Plugin.BundleIndex.ResolveBankPath(original, mode, threshold, out string reason);
+            string resolved = Plugin.BundleIndex.ResolveBankPath(
+                original,
+                mode,
+                threshold,
+                out string reason,
+                out companionOriginalPath);
             if (!string.Equals(original, resolved, StringComparison.Ordinal))
             {
                 path = resolved;

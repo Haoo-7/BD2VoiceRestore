@@ -13,7 +13,7 @@
 </p>
 
 **Brown Dust 2's 3.5th Anniversary Standalone PC Client** replaced 80 out of 88 Japanese character voice packs with `1.4 KB` empty stubs. Install this mod to bring back all the original voice actors.
-<sub>Game v2.40.15 · Mod v1.2.3</sub>
+<sub>Game v2.40.15 · Mod v1.2.5</sub>
 
 <p align="center">
   <img src="./assets/readme/settings.webp" width="100%" alt="In-game screenshot: Language tab in the native Settings menu, with the injected Voice Pack row highlighted in blue (Original / Hybrid / Official)">
