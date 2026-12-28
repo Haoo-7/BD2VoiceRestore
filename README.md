@@ -13,9 +13,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Haoo-7/BD2VoiceRestore/releases"><img src="https://img.shields.io/github/v/release/Haoo-7/BD2VoiceRestore?label=%E4%B8%8B%E8%BD%BD&color=075985&labelColor=454545&style=flat" alt="下载"></a> <img src="https://img.shields.io/badge/%E6%B8%B8%E6%88%8F%E7%89%88%E6%9C%AC-3.5%20%E5%91%A8%E5%B9%B4%20PC%20%E7%AB%AF%20v2.40.15-075985?style=flat&labelColor=454545" alt="游戏版本: 3.5 周年 PC 端 v2.40.15"> <img src="https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E5%B9%B3%E5%8F%B0-Windows%20%28x64%29-075985?style=flat&labelColor=454545" alt="运行平台: Windows (x64)">
+  <a href="https://github.com/Haoo-7/BD2VoiceRestore/releases"><img src="https://img.shields.io/github/v/release/Haoo-7/BD2VoiceRestore?label=%E4%B8%8B%E8%BD%BD&color=047857&labelColor=454545&style=flat" alt="下载"></a> <img src="https://img.shields.io/badge/%E6%B8%B8%E6%88%8F%E7%89%88%E6%9C%AC-3.5%20%E5%91%A8%E5%B9%B4%20PC%20%E7%AB%AF%20v2.40.15-be123c?style=flat&labelColor=454545" alt="游戏版本: 3.5 周年 PC 端 v2.40.15"> <img src="https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E5%B9%B3%E5%8F%B0-Windows%20%28x64%29-1d4ed8?style=flat&labelColor=454545" alt="运行平台: Windows (x64)">
   <br>
-  <img src="https://img.shields.io/badge/%E5%89%8D%E7%BD%AE%E6%A1%86%E6%9E%B6-BepInEx%205%20%28x64%29-075985?style=flat&labelColor=454545" alt="前置框架: BepInEx 5 (x64)"> <img src="https://img.shields.io/badge/%E5%88%87%E6%8D%A2%E6%A8%A1%E5%BC%8F-%E5%8E%9F%E7%89%88%20%7C%20%E6%B7%B7%E6%90%AD%20%7C%20%E5%AE%98%E6%96%B9-075985?style=flat&labelColor=454545" alt="切换模式: 原版 | 混搭 | 官方"> <a href="https://github.com/Haoo-7/BD2VoiceRestore/blob/main/LICENSE"><img src="https://img.shields.io/badge/MIT-075985?style=flat" alt="MIT"></a>
+  <img src="https://img.shields.io/badge/%E5%89%8D%E7%BD%AE%E6%A1%86%E6%9E%B6-BepInEx%205%20%28x64%29-c2410c?style=flat&labelColor=454545" alt="前置框架: BepInEx 5 (x64)"> <img src="https://img.shields.io/badge/%E5%88%87%E6%8D%A2%E6%A8%A1%E5%BC%8F-%E5%8E%9F%E7%89%88%20%7C%20%E6%B7%B7%E6%90%AD%20%7C%20%E5%AE%98%E6%96%B9-4d7c0f?style=flat&labelColor=454545" alt="切换模式: 原版 | 混搭 | 官方"> <a href="https://github.com/Haoo-7/BD2VoiceRestore/blob/main/LICENSE"><img src="https://img.shields.io/badge/MIT-a16207?style=flat" alt="MIT"></a>
 </p>
 
 **《棕色尘埃2》3.5 周年独立 PC 端**把 88 个日语角色包里的 80 个换成了 `1.4 KB` 空壳。装上它，旧声优全回来。
