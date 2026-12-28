@@ -12,11 +12,7 @@
   <a href="./README.ko.md">한국어</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/Haoo-7/BD2VoiceRestore/releases"><img src="https://img.shields.io/github/v/release/Haoo-7/BD2VoiceRestore?label=Download&color=047857&labelColor=454545&style=flat" alt="Download"></a> <img src="https://img.shields.io/badge/Game-BD2%203.5th%20PC%20v2.40.15-be123c?style=flat&labelColor=454545" alt="Game: BD2 3.5th PC v2.40.15"> <img src="https://img.shields.io/badge/OS-Windows%20%28x64%29-1d4ed8?style=flat&labelColor=454545" alt="OS: Windows (x64)">
-  <br>
-  <img src="https://img.shields.io/badge/Framework-BepInEx%205%20%28x64%29-c2410c?style=flat&labelColor=454545" alt="Framework: BepInEx 5 (x64)"> <img src="https://img.shields.io/badge/Modes-Original%20%7C%20Hybrid%20%7C%20Official-4d7c0f?style=flat&labelColor=454545" alt="Modes: Original | Hybrid | Official"> <a href="https://github.com/Haoo-7/BD2VoiceRestore/blob/main/LICENSE"><img src="https://img.shields.io/badge/MIT-a16207?style=flat" alt="MIT"></a>
-</p>
+<p align="center"><a href="https://github.com/Haoo-7/BD2VoiceRestore/releases"><img src="https://img.shields.io/github/v/release/Haoo-7/BD2VoiceRestore?label=release&color=047857&labelColor=454545&style=flat" alt="release"></a> <img src="https://img.shields.io/badge/game-v2.40.15-be123c?style=flat&labelColor=454545" alt="game"> <img src="https://img.shields.io/badge/platform-Windows%20x64-1d4ed8?style=flat&labelColor=454545" alt="platform"> <img src="https://img.shields.io/badge/BepInEx-5%20x64-c2410c?style=flat&labelColor=454545" alt="BepInEx"> <a href="https://github.com/Haoo-7/BD2VoiceRestore/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-a16207?style=flat&labelColor=454545" alt="license"></a></p>
 
 **Brown Dust 2's 3.5th Anniversary Standalone PC Client** replaced 80 out of 88 Japanese character voice packs with `1.4 KB` empty stubs. Install this mod to bring back all the original voice actors.
 <sub>Game v2.40.15 · Mod v1.2.5</sub>
